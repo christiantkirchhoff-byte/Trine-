@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Medlemskap — Skånska Fältrittklubben</title>
+  <link rel="icon" type="image/svg+xml" href="assets/sfk-mark.svg">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Atmospheric backdrop image on the page hero — static, soft fade */
+    .page-hero { overflow: hidden; }
+    .page-hero .container { position: relative; z-index: 2; }
+    .gallop-stage {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .gallop-horse {
+      position: absolute;
+      right: -4%;
+      top: 0;
+      bottom: 0;
+      width: 62%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0.55;
+      mix-blend-mode: multiply;
+      filter: sepia(0.6) saturate(1.4) hue-rotate(-12deg) brightness(0.85) contrast(1.1);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.35) 18%, rgba(0,0,0,0.85) 50%, #000 100%);
+              mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.35) 18%, rgba(0,0,0,0.85) 50%, #000 100%);
+    }
+    .tiers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    .tier {
+      background: linear-gradient(180deg, var(--bg-3), var(--bg-2));
+      border: 1px solid var(--line);
+      border-radius: var(--r-xl);
+      padding: 40px 36px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      transition: transform 200ms ease, border-color 200ms ease;
+    }
+    .tier:hover { transform: translateY(-3px); border-color: var(--line-strong); }
+    .tier.featured {
+      background:
+        radial-gradient(ellipse at 20% 0%, rgba(217,184,104,0.18), transparent 50%),
+        linear-gradient(160deg, #1A1410 0%, #2A1A14 60%, #4A0F0F 100%);
+      border-color: rgba(217,184,104,0.30);
+      box-shadow: var(--sh-3);
+      transform: translateY(-8px);
+      position: relative;
+    }
+    /* Inverted text colors on the featured (dark) tier */
+    .tier.featured .eyebrow { color: var(--gold-bright); }
+    .tier.featured .eyebrow::before { background: var(--gold-bright); }
+    .tier.featured .tier-name { color: #FCFAF5; }
+    .tier.featured .tier-tag { color: rgba(252,250,245,0.65); }
+    .tier.featured .tier-price { border-bottom-color: rgba(252,250,245,0.12); }
+    .tier.featured .tier-price .num { color: #FCFAF5; }
+    .tier.featured .tier-price .unit { color: rgba(252,250,245,0.65); }
+    .tier.featured .features li { color: rgba(252,250,245,0.88); }
+    .tier.featured .features svg { color: var(--gold-bright); }
+    .tier.featured:hover { transform: translateY(-11px); }
+    .tier.featured::before {
+      content: 'POPULÄRT';
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      padding: 5px 10px;
+      border-radius: var(--r-pill);
+      background: var(--gold);
+      color: #1A1410;
+      font-weight: 700;
+    }
+    .tier .tier-name {
+      font-family: var(--font-display);
+      font-size: var(--t-xl);
+      font-weight: 600;
+      color: var(--fg);
+    }
+    .tier .tier-tag {
+      font-size: var(--t-sm);
+      color: var(--fg-muted);
+      margin-top: 4px;
+    }
+    .tier .tier-price {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .tier .tier-price .num {
+      font-family: var(--font-display);
+      font-size: 56px;
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+    }
+    .tier .tier-price .unit {
+      font-size: var(--t-sm);
+      color: var(--fg-muted);
+      letter-spacing: 0.06em;
+    }
+    .tier .features {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tier .features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+      line-height: 1.55;
+    }
+    .tier .features svg {
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      margin-top: 3px;
+      color: var(--gold);
+    }
+    .tier .features li.muted { color: var(--fg-subtle); }
+    .tier .features li.muted svg { color: var(--fg-subtle); opacity: 0.5; }
+    .tier .tier-cta { margin-top: auto; }
+    .tier .tier-cta .btn { width: 100%; justify-content: center; }
+
+    /* Benefits */
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .benefit {
+      padding: 32px;
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+    }
+    .benefit .icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--r-md);
+      background: rgba(217,184,104,0.06);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      margin-bottom: 24px;
+    }
+    .benefit h3 {
+      font-family: var(--font-display);
+      font-size: var(--t-md);
+      font-weight: 600;
+      margin: 0 0 12px;
+      color: var(--fg);
+    }
+    .benefit p { color: var(--fg-muted); font-size: var(--t-sm); line-height: 1.6; }
+
+    /* FAQ */
+    .faq {
+      display: grid;
+      gap: 0;
+      margin-top: 32px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .faq details {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .faq details:last-child { border-bottom: 0; }
+    .faq summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      font-family: var(--font-display);
+      font-size: var(--t-md);
+      font-weight: 500;
+      color: var(--fg);
+    }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after {
+      content: '+';
+      color: var(--gold);
+      font-size: 24px;
+      font-weight: 300;
+      transition: transform 200ms ease;
+      line-height: 1;
+    }
+    .faq details[open] summary::after { content: '−'; }
+    .faq details p {
+      margin-top: 16px;
+      color: var(--fg-2);
+      font-size: var(--t-sm);
+      line-height: 1.65;
+      max-width: 760px;
+    }
+
+    /* Silken magazine card */
+    .silken {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      background: var(--bg-2);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-xl);
+      overflow: hidden;
+      margin-top: 96px;
+      min-height: 480px;
+    }
+    .silken-cover {
+      background:
+        radial-gradient(ellipse at 50% 40%, rgba(217,184,104,0.15), transparent 55%),
+        linear-gradient(160deg, #2A1A14 0%, #4A0F0F 70%, #1A1410 100%);
+      position: relative;
+      padding: 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .silken-cover::before {
+      content: '';
+      position: absolute;
+      inset: 32px;
+      border: 1px solid rgba(217,184,104,0.18);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .silken-cover .issue {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.20em;
+      text-transform: uppercase;
+      color: var(--gold);
+      position: relative;
+    }
+    .silken-cover .title {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 700;
+      font-size: clamp(64px, 8vw, 120px);
+      line-height: 0.9;
+      color: var(--gold);
+      position: relative;
+      letter-spacing: -0.02em;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .silken-cover .head {
+      font-family: var(--font-display);
+      font-size: var(--t-md);
+      color: #FCFAF5;
+      position: relative;
+      max-width: 320px;
+      line-height: 1.3;
+    }
+    .silken-body {
+      padding: 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .silken-body h2 {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 3.4vw, 48px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin: 16px 0 24px;
+    }
+    .silken-body h2 em { color: var(--burgundy-deep); font-style: italic; }
+
+    @media (max-width: 900px) {
+      .tiers { grid-template-columns: 1fr; }
+      .tier.featured { transform: none; }
+      .tier.featured:hover { transform: translateY(-3px); }
+      .benefits-grid { grid-template-columns: 1fr; }
+      .silken { grid-template-columns: 1fr; }
+      .silken-cover, .silken-body { padding: 36px 28px; }
+      .anm-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Anmälningsformulär */
+    .anm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .anm-grid .full { grid-column: 1 / -1; }
+    .anm-grid .field label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .anm-grid .field input,
+    .anm-grid .field select {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--line-strong);
+      background: #FFFFFF;
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: var(--t-sm);
+      transition: border-color 140ms ease;
+    }
+    .anm-grid .field input:focus,
+    .anm-grid .field select:focus {
+      outline: none;
+      border-color: var(--burgundy-deep);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <header class="topnav">
+    <div class="topnav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark"><svg viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="56" stroke="#D9B868" stroke-width="3"/><circle cx="60" cy="60" r="48" stroke="#D9B868" stroke-width="1" stroke-dasharray="2 3" opacity="0.5"/><text x="60" y="56" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-weight="700" font-size="34" fill="#D9B868" letter-spacing="-1">SFK</text><text x="60" y="78" text-anchor="middle" font-family="-apple-system, sans-serif" font-weight="600" font-size="7" fill="#D9B868" letter-spacing="2">EST. 1881</text><path d="M30 88 L60 92 L90 88" stroke="#D9B868" stroke-width="1.5" fill="none" opacity="0.6"/></svg></span>
+        <span class="brand-text"><span class="brand-name">Skånska Fältrittklubben</span><span class="brand-sub">Jägersro · Sedan 1881</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Hem</a>
+        <a href="tavlingar.html">Tävlingar</a>
+        <a href="klubben.html">Klubben</a>
+        <a href="medlemskap.html" class="active">Medlemskap</a>
+        <a href="nyheter.html">Aktuellt</a>
+        <a href="kontakt.html">Kontakt</a>
+      </nav>
+      <a href="#tiers" class="btn btn-primary btn-sm">Bli medlem
+        <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- PAGE HERO -->
+  <section class="page-hero">
+    <div class="gallop-stage" aria-hidden="true">
+      <img class="gallop-horse"
+           src="https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=1800&q=80&auto=format&fit=crop"
+           alt=""
+           onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1534773728080-33d31da27ae5?w=1800&q=80&auto=format&fit=crop';this.onerror=function(){this.parentElement.style.display='none'}">
+    </div>
+    <div class="container">
+      <div class="crumbs">
+        <a href="index.html">Hem</a><span class="sep">/</span><span>Medlemskap</span>
+      </div>
+      <h1>Bli en del av <em class="italic-gold" style="font-family:var(--font-display);font-style:italic;">klubben</em>.</h1>
+      <p class="lead">
+        Medlemskap i SFK ger inträde till samtliga tävlingsdagar, paddock-access och rösträtt
+        på fullmäktige. Klubben är ideellt driven &mdash; medlemsavgiften går oavkortat tillbaka
+        till anläggning, ungdomssatsning och prissummor.
+      </p>
+    </div>
+  </section>
+
+  <!-- TIERS -->
+  <section class="section" id="tiers">
+    <div class="container">
+      <div class="tiers">
+        <!-- JUNIOR — under 18 -->
+        <div class="tier">
+          <div>
+            <div class="eyebrow no-line">Junior</div>
+            <div class="tier-name mt-2">Under 18 år</div>
+            <div class="tier-tag">Klubbens lägsta avgift &mdash; för unga sportintresserade.</div>
+          </div>
+          <div class="tier-price">
+            <span class="num">50</span>
+            <span class="unit">kr / år</span>
+          </div>
+          <ul class="features">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Fritt inträde till alla galopptävlingar i Sverige</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Medlemsaktiviteter &mdash; stallrunda m.m.</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Nyhetsbrev och inbjudningar</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Stöd till Bara Galopp &mdash; klubbens nya bana</li>
+          </ul>
+          <div class="tier-cta">
+            <a href="#anmalan" class="btn btn-ghost">Bli juniormedlem
+              <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- VUXEN — featured -->
+        <div class="tier featured">
+          <div>
+            <div class="eyebrow no-line">Ordinarie</div>
+            <div class="tier-name mt-2">Vuxen</div>
+            <div class="tier-tag">Det vanliga medlemskapet &mdash; full rösträtt.</div>
+          </div>
+          <div class="tier-price">
+            <span class="num">300</span>
+            <span class="unit">kr / år</span>
+          </div>
+          <ul class="features">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Fritt inträde till alla galopptävlingar i Sverige</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Rösträtt på årsstämman &mdash; väljer styrelsen</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Rösträtt på höstmötet &mdash; delegater till Svensk Galopp</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Medlemsaktiviteter &mdash; stallrunda inför säsongsstart</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Nyhetsbrev och klubbinformation</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Stöd till Bara Galopp &mdash; klubbens nya bana</li>
+          </ul>
+          <div class="tier-cta">
+            <a href="#anmalan" class="btn btn-gold">Bli medlem
+              <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- UNGDOM — under 25 -->
+        <div class="tier">
+          <div>
+            <div class="eyebrow no-line">Ungdom</div>
+            <div class="tier-name mt-2">Under 25 år</div>
+            <div class="tier-tag">Halv avgift &mdash; samma rättigheter som vuxen.</div>
+          </div>
+          <div class="tier-price">
+            <span class="num">150</span>
+            <span class="unit">kr / år</span>
+          </div>
+          <ul class="features">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Fritt inträde till alla galopptävlingar i Sverige</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Rösträtt på årsstämman och höstmötet</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Medlemsaktiviteter &mdash; stallrunda m.m.</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Nyhetsbrev och inbjudningar</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Stöd till Bara Galopp &mdash; klubbens nya bana</li>
+          </ul>
+          <div class="tier-cta">
+            <a href="#anmalan" class="btn btn-ghost">Bli ungdomsmedlem
+              <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <p class="muted mt-12" style="text-align: center; font-size: var(--t-sm);">
+        Samtliga medlemmar har samma rättigheter &mdash; avgiften beror enbart på ålder.
+        &nbsp;·&nbsp;
+        Genom medlemskapet i SFK blir du också medlem i Svensk Galopp.
+      </p>
+    </div>
+  </section>
+
+  <!-- BENEFITS -->
+  <section class="section" style="background: var(--bg-0); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Förmåner</div>
+          <h2 class="h2 mt-4" style="margin:12px 0 0">Vad du <em class="italic-gold" style="font-family:var(--font-display);font-style:italic;">får tillbaka</em></h2>
+        </div>
+      </div>
+
+      <div class="benefits-grid">
+        <div class="benefit">
+          <div class="icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5V3M16 5V3"/></svg>
+          </div>
+          <h3>Fritt inträde i hela Sverige</h3>
+          <p>Medlemskapet ger fritt inträde till samtliga galopptävlingar i landet &mdash; Jägersro, Bro Park, Göteborg Galopp och Strömsholm.</p>
+        </div>
+        <div class="benefit">
+          <div class="icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v20M5 8l7-6 7 6M5 16l7 6 7-6"/></svg>
+          </div>
+          <h3>Rösträtt på årsstämman</h3>
+          <p>Som medlem röstar du fram klubbens styrelse på den årliga stämman. Klubbens högsta beslutsorgan &mdash; en medlem, en röst.</p>
+        </div>
+        <div class="benefit">
+          <div class="icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M3 12h18"/></svg>
+          </div>
+          <h3>Rösträtt på höstmötet</h3>
+          <p>På höstmötet utser klubbens medlemmar fullmäktigeledamöterna till Svensk Galopp &mdash; den nationella organisationen för galoppsporten.</p>
+        </div>
+        <div class="benefit">
+          <div class="icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7h18M6 7v14h12V7M9 11h6M9 15h6"/></svg>
+          </div>
+          <h3>Medlemsaktiviteter</h3>
+          <p>Stallrunda inför säsongsstart, informationskvällar och sociala sammankomster. Tillfälle att möta tränare, ryttare och andra entusiaster.</p>
+        </div>
+        <div class="benefit">
+          <div class="icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21v-7M4 14L12 3l8 11M4 14h16M9 21h6"/></svg>
+          </div>
+          <h3>Bidrar till Bara Galopp</h3>
+          <p>Din medlemsavgift går oavkortat tillbaka till klubbens verksamhet &mdash; och just nu till bygget av Bara Galopp, klubbens nya galoppbana söder om Malmö.</p>
+        </div>
+        <div class="benefit">
+          <div class="icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8l9-5 9 5v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+          </div>
+          <h3>Sveriges äldsta klubb</h3>
+          <p>Du blir del av Sveriges äldsta fältrittklubb &mdash; grundad 1881, oavbruten verksamhet i 145 år. En förvaltare av svensk galoppkultur.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BARA GALOPP — the new track -->
+  <div class="container">
+    <div class="silken">
+      <div class="silken-cover">
+        <div class="issue">Projekt &nbsp;·&nbsp; Bara, Skåne</div>
+        <div class="title">Bara</div>
+        <div class="head">Klubbens nya galoppbana &mdash; en framtidsbana för svensk galoppsport söder om Malmö.</div>
+      </div>
+      <div class="silken-body">
+        <div class="eyebrow">Klubbens stora projekt</div>
+        <h2>Bara Galopp<br>tar <em>form</em>.</h2>
+        <p>
+          Skånska Fältrittklubben arbetar tillsammans med Svensk Galopp för att etablera en ny
+          galoppbana i Bara, söder om Malmö. Projektet är ett av de största i klubbens historia
+          och säkrar förutsättningarna för galoppsporten i Skåne under överskådlig framtid.
+        </p>
+        <p>
+          Som medlem stöder du arbetet direkt &mdash; medlemsavgiften går oavkortat tillbaka till
+          klubbens verksamhet och projektets utveckling.
+        </p>
+        <div class="mt-8" style="display:flex; gap: 12px;">
+          <a href="nyheter.html" class="btn btn-gold">Läs om Bara Galopp
+            <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </a>
+          <a href="#anmalan" class="btn btn-ghost">Bli medlem &amp; stötta</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <section class="section">
+    <div class="container" style="max-width: 980px;">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Vanliga frågor</div>
+          <h2 class="h2 mt-4" style="margin:12px 0 0">Innan du <em class="italic-gold" style="font-family:var(--font-display);font-style:italic;">ansluter</em></h2>
+        </div>
+      </div>
+
+      <div class="faq">
+        <details open>
+          <summary>Måste jag äga en häst för att bli medlem?</summary>
+          <p>Nej. De flesta av klubbens medlemmar äger ingen häst själv. Medlemskap är öppet för alla som vill stötta galoppsporten i Skåne och vara med och påverka klubbens verksamhet.</p>
+        </details>
+        <details>
+          <summary>Vad ingår i medlemskapet?</summary>
+          <p>Fritt inträde till samtliga galopptävlingar i Sverige (Jägersro, Bro Park, Göteborg Galopp och övriga banor). Rösträtt på årsstämman där styrelsen utses, samt på höstmötet där fullmäktigeledamöterna till Svensk Galopp väljs. Inbjudningar till klubbens medlemsaktiviteter &mdash; bland annat stallrundan inför säsongsstart.</p>
+        </details>
+        <details>
+          <summary>Vad är skillnaden mellan avgifterna?</summary>
+          <p>Avgiften beror enbart på ålder. Under 18 år 50 kr per år, under 25 år 150 kr per år, från 25 år 300 kr per år. Samtliga medlemmar har samma rättigheter, oavsett vilken avgift som betalas.</p>
+        </details>
+        <details>
+          <summary>Vad är Bara Galopp?</summary>
+          <p>Klubbens stora projekt &mdash; en ny galoppbana under planering i Bara söder om Malmö. Tillsammans med Svensk Galopp arbetar SFK för att säkra förutsättningarna för galoppsporten i Skåne. Medlemsavgiften bidrar direkt till projektet.</p>
+        </details>
+        <details>
+          <summary>Hur ansöker jag om medlemskap?</summary>
+          <p>Fyll i anmälningsformuläret längre ner på sidan. Vi hör av oss med betalningsinformation efter mottagen ansökan. Genom medlemskapet i SFK blir du också medlem i Svensk Galopp.</p>
+        </details>
+        <details>
+          <summary>Hur fungerar förhållandet till Svensk Galopp?</summary>
+          <p>Skånska Fältrittklubben är en av flera lokala klubbar som tillsammans utgör Svensk Galopp &mdash; den nationella organisationen för galoppsporten. På höstmötet utser klubbens medlemmar de fullmäktigeledamöter som representerar SFK i Svensk Galopps fullmäktige.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANMÄLAN -->
+  <section class="section" id="anmalan" style="background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);">
+    <div class="container" style="max-width: 900px;">
+      <div class="section-head" style="margin-bottom: 32px;">
+        <div>
+          <div class="eyebrow">Bli medlem</div>
+          <h2 class="h2 mt-4" style="margin:12px 0 0">Skicka in din <em class="italic-gold" style="font-family:var(--font-display);font-style:italic;">ansökan</em></h2>
+        </div>
+      </div>
+      <p style="font-size: var(--t-md); color: var(--fg-2); max-width: 640px; margin-bottom: 40px;">
+        Fyll i formuläret nedan så återkommer vi med betalningsinformation. Vi hanterar dina
+        personuppgifter enligt klubbens
+        <a href="#" style="color: var(--burgundy-deep); border-bottom: 1px solid currentColor;">integritetspolicy</a>.
+      </p>
+
+      <form class="anmalan-form" onsubmit="event.preventDefault(); alert('Tack! Vi återkommer med betalningsinformation inom kort.');">
+        <div class="anm-grid">
+          <div class="field full">
+            <label>Namn</label>
+            <input type="text" name="namn" placeholder="För- och efternamn" required>
+          </div>
+          <div class="field full">
+            <label>E-post</label>
+            <input type="email" name="epost" placeholder="din@epost.se" required>
+          </div>
+          <div class="field full">
+            <label>Adress</label>
+            <input type="text" name="adress" placeholder="Gatuadress" required>
+          </div>
+          <div class="field">
+            <label>Postnummer</label>
+            <input type="text" name="postnummer" placeholder="000 00" required>
+          </div>
+          <div class="field">
+            <label>Ort</label>
+            <input type="text" name="ort" placeholder="Malmö" required>
+          </div>
+          <div class="field full">
+            <label>Telefon</label>
+            <input type="tel" name="telefon" placeholder="Du kan ange flera nummer">
+          </div>
+          <div class="field">
+            <label>Personnummer (4 sista)</label>
+            <input type="text" name="personnummer" placeholder="XXXX" maxlength="4" pattern="[0-9]{4}" required>
+          </div>
+          <div class="field">
+            <label>Medlemskapstyp</label>
+            <select name="medlemskap" required>
+              <option value="vuxen">Vuxen — 300 kr/år</option>
+              <option value="ungdom">Ungdom under 25 — 150 kr/år</option>
+              <option value="junior">Junior under 18 — 50 kr/år</option>
+            </select>
+          </div>
+          <div class="full" style="display:flex; gap: 16px; align-items: center; margin-top: 16px;">
+            <button type="submit" class="btn btn-primary btn-lg">Skicka ansökan
+              <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            </button>
+            <span class="muted" style="font-size: var(--t-xs); letter-spacing: 0.04em;">Genom att skicka godkänner du klubbens hantering av personuppgifter.</span>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand" style="margin-bottom: 20px;">
+            <span class="brand-mark"><svg viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="56" stroke="#D9B868" stroke-width="3"/><text x="60" y="58" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-weight="700" font-size="34" fill="#D9B868" letter-spacing="-1">SFK</text><text x="60" y="80" text-anchor="middle" font-family="-apple-system, sans-serif" font-weight="600" font-size="7" fill="#D9B868" letter-spacing="2">EST. 1881</text></svg></span>
+            <span class="brand-text"><span class="brand-name">Skånska Fältrittklubben</span><span class="brand-sub">Sedan 1881</span></span>
+          </div>
+          <p style="font-size: var(--t-sm); color: var(--fg-muted); max-width: 320px;">Sveriges äldsta galoppklubb. Jägersro Galopp, Malmö. Ideell förening sedan 1881.</p>
+        </div>
+        <div class="footer-col"><h6>Klubben</h6><a href="klubben.html">Om SFK</a><a href="klubben.html#styrelsen">Styrelsen</a><a href="klubben.html#stadgar">Stadgar</a><a href="klubben.html#fullmaktige">Fullmäktige</a></div>
+        <div class="footer-col"><h6>Aktuellt</h6><a href="nyheter.html">Senaste nytt</a><a href="nyheter.html">Bara Galopp</a><a href="nyheter.html">Säsongen 2026</a><a href="nyheter.html">Höstmötet</a></div>
+        <div class="footer-col"><h6>Medlem</h6><a href="medlemskap.html">Bli medlem</a><a href="medlemskap.html#anmalan">Ansökan</a><a href="medlemskap.html">Förmåner</a><a href="medlemskap.html">Avgifter</a></div>
+        <div class="footer-col"><h6>Följ klubben</h6><a href="https://www.facebook.com/" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a><a href="kontakt.html">Kontakt</a></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 1881–2026 Skånska Fältrittklubben · Ideell förening</span>
+        <span class="silks">⏤ &nbsp; Burgundi &amp; mässing &nbsp; ⏤</span>
+        <span>Integritet · Cookies</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
